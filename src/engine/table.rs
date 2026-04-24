@@ -26,10 +26,15 @@ pub struct CellProperties {
     pub success: bool,
 }
 
+pub struct ErrorCell {
+    pub last_cell_index_on_error: u8,
+    pub expires_at : f64
+}
+
 pub struct TableProperties {
     pub table_type: TableType,
     pub running_total: u8,
-    pub last_cell_index_on_error: Option<u8>,
+    pub last_error_cell: Option<ErrorCell>,
     pub cell_values: HashMap<u8, CellProperties>,
     pub is_ready: bool,
 }
@@ -38,7 +43,7 @@ impl TableProperties {
     pub fn new() -> Self {
         Self {
             table_type: TableType::default(),
-            last_cell_index_on_error: None,
+            last_error_cell: None,
             cell_values: Default::default(),
             running_total: 0,
             is_ready: false,
@@ -51,7 +56,7 @@ impl TableProperties {
     }
 
     pub fn reset(mut self) -> Self {
-        self.last_cell_index_on_error = None;
+        self.last_error_cell = None;
         self.randomize_existing_cells();
         self.is_ready = true;
         self
@@ -93,12 +98,15 @@ impl TableProperties {
     }
 
     pub fn handle_cell_click(&mut self, cell_properties_index: u8) -> bool {
-        let cell_properties = self.cell_values.get_mut(&cell_properties_index).expect("Unable to get the cell properties using the index");
+        let cell_properties = self
+            .cell_values
+            .get_mut(&cell_properties_index)
+            .expect("Unable to get the cell properties using the index");
         cell_properties.times_clicked += 1;
         if cell_properties.value == (self.running_total + 1) {
             cell_properties.success = true;
             self.running_total += 1;
-            return true
+            return true;
         }
         false
     }
