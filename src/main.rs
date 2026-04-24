@@ -63,7 +63,7 @@ fn draw_clickable_container(ui: &mut egui::Ui, color: egui::Color32, label_numbe
     clicked
 }
 impl TheApp {
-    fn build_main_grid(&self, ui: &mut Ui) {
+    fn build_main_grid(&self, ui: &mut Ui) -> egui::response::InnerResponse<()> {
         egui::Grid::new("main_grid")
             .spacing([5.0, 5.0])
             .min_col_width(100.0)
@@ -89,14 +89,18 @@ impl TheApp {
                     }
                     ui.end_row();
                 }
-            });
+            })
     }
 }
 
 impl eframe::App for TheApp {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
-            self.build_main_grid(ui);
+            let grid_response = self.build_main_grid(ui);
+            let grid_size = grid_response.response.rect.size();
+            ui.send_viewport_cmd(egui::ViewportCommand::InnerSize(
+                grid_size + egui::vec2(40.0,40.0)
+            ))
         });
     }
 }
