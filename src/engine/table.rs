@@ -28,6 +28,7 @@ pub struct CellProperties {
 
 pub struct TableProperties {
     pub table_type: TableType,
+    pub running_total: u8,
     pub last_cell_index_on_error: Option<u8>,
     pub cell_values: HashMap<u8, CellProperties>,
     pub is_ready: bool,
@@ -39,21 +40,25 @@ impl TableProperties {
             table_type: TableType::default(),
             last_cell_index_on_error: None,
             cell_values: Default::default(),
+            running_total: 0,
             is_ready: false,
         }
     }
 
     pub fn table_type(mut self, table_type: TableType) -> Self {
         self.table_type = table_type;
-        self.is_ready = false;
-        self
+        self.reset()
     }
 
-    pub fn build(mut self) -> Self {
+    pub fn reset(mut self) -> Self {
         self.last_cell_index_on_error = None;
         self.randomize_existing_cells();
         self.is_ready = true;
         self
+    }
+
+    pub fn build(self) -> Self {
+        self.reset()
     }
 
     pub fn randomize_existing_cells(&mut self) {
@@ -85,6 +90,17 @@ impl TableProperties {
                 )
             })
             .collect()
+    }
+
+    pub fn handle_cell_click(&mut self, cell_properties_index: u8) -> bool {
+        let cell_properties = self.cell_values.get_mut(&cell_properties_index).expect("Unable to get the cell properties using the index");
+        cell_properties.times_clicked += 1;
+        if cell_properties.value == (self.running_total + 1) {
+            cell_properties.success = true;
+            self.running_total += 1;
+            return true
+        }
+        false
     }
 }
 

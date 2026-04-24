@@ -71,18 +71,16 @@ fn draw_clickable_container(
 }
 impl TheApp {
     fn build_main_grid(
-        &self,
+        &mut self,
         ui: &mut Ui,
         initial_width: f32,
     ) -> egui::response::InnerResponse<()> {
         let padding = 10.0;
         let table_dimension = self.table_properties.table_type.table_dimension();
         let total_spacing = padding * (table_dimension.width as f32 + 1.0);
-        let dynamic_width = ((initial_width
+        let dynamic_width = (initial_width
             - (total_spacing / (table_dimension.width as f32 - 1.0)))
-            / table_dimension.width as f32);
-
-        println!("total_spacing:{total_spacing}, dynamic_width:{dynamic_width}");
+            / table_dimension.width as f32;
 
         egui::Grid::new("main_grid")
             .spacing([padding, padding])
@@ -92,7 +90,7 @@ impl TheApp {
                 let mut current_cell_index = 1;
                 for _ in 1..=table_dimension.height {
                     for _ in 1..=table_dimension.width {
-                        let cell_value_property = self
+                        let cell_value_properties = self
                             .table_properties
                             .cell_values
                             .get(&current_cell_index)
@@ -100,10 +98,10 @@ impl TheApp {
                         if draw_clickable_container(
                             ui,
                             dynamic_width,
-                            egui::Color32::LIGHT_BLUE,
-                            cell_value_property.value,
+                            if cell_value_properties.success { egui::Color32::ORANGE } else { egui::Color32::LIGHT_BLUE },
+                            cell_value_properties.value,
                         ) {
-                            println!("Clicked on {}", cell_value_property.value);
+                            self.table_properties.handle_cell_click(current_cell_index);
                         }
                         current_cell_index += 1;
                     }
@@ -114,7 +112,7 @@ impl TheApp {
 }
 
 impl eframe::App for TheApp {
-    fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
             let initial_width = *self.inital_width.get_or_insert(ui.available_width());
             let grid_response = self.build_main_grid(ui, initial_width);
