@@ -62,36 +62,41 @@ fn draw_clickable_container(ui: &mut egui::Ui, color: egui::Color32, label_numbe
         });
     clicked
 }
+impl TheApp {
+    fn build_main_grid(&self, ui: &mut Ui) {
+        egui::Grid::new("main_grid")
+            .spacing([5.0, 5.0])
+            .min_col_width(100.0)
+            .min_row_height(100.0)
+            .show(ui, |ui| {
+                let table_dimension = self.table_properties.table_type.table_dimension();
+                let mut current_cell_index = 1;
+                for _ in 1..=table_dimension.height {
+                    for _ in 1..=table_dimension.width {
+                        let cell_value_property = self
+                            .table_properties
+                            .cell_values
+                            .get(&current_cell_index)
+                            .expect("Error reading the current cell index");
+                        if draw_clickable_container(
+                            ui,
+                            egui::Color32::LIGHT_BLUE,
+                            cell_value_property.value,
+                        ) {
+                            println!("Clicked on {}", cell_value_property.value);
+                        }
+                        current_cell_index += 1;
+                    }
+                    ui.end_row();
+                }
+            });
+    }
+}
 
 impl eframe::App for TheApp {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
-            egui::Grid::new("main_grid")
-                .spacing([5.0, 5.0])
-                .min_col_width(100.0)
-                .min_row_height(100.0)
-                .show(ui, |ui| {
-                    let table_dimension = self.table_properties.table_type.table_dimension();
-                    let mut current_cell_index = 1;
-                    for _ in 1..=table_dimension.height {
-                        for _ in 1..=table_dimension.width {
-                            let cell_value_property = self
-                                .table_properties
-                                .cell_values
-                                .get(&current_cell_index)
-                                .expect("Error reading the current cell index");
-                            if draw_clickable_container(
-                                ui,
-                                egui::Color32::LIGHT_BLUE,
-                                cell_value_property.value,
-                            ) {
-                                println!("Clicked on {}", cell_value_property.value);
-                            }
-                            current_cell_index += 1;
-                        }
-                        ui.end_row();
-                    }
-                })
+            self.build_main_grid(ui);
         });
     }
 }
