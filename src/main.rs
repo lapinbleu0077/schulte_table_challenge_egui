@@ -14,13 +14,21 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Schulte Table Challenge",
         options,
-        Box::new(|_cc| Ok(Box::<TheApp>::default())),
+        Box::new(|cc| {
+            //setting the default item spacing
+            let mut style = (*cc.egui_ctx.global_style()).clone();
+            style.spacing.item_spacing = egui::vec2(10.0,10.0);
+            cc.egui_ctx.set_global_style(style);
+
+            Ok(Box::<TheApp>::default())
+        }),
     )
 }
 
 struct TheApp {
     table_properties: TableProperties,
-    inital_width: Option<f32>,
+    initial_width: Option<f32>,
+    initial_height: Option<f32>,
 }
 
 impl Default for TheApp {
@@ -29,14 +37,16 @@ impl Default for TheApp {
             table_properties: TableProperties::new()
                 .table_type(TableType::default())
                 .build(),
-            inital_width: None,
+            initial_width: None,
+            initial_height: None
         }
     }
 }
 
 fn draw_clickable_container(
     ui: &mut egui::Ui,
-    dynamic_size: f32,
+    cell_width: f32,
+    cell_height: f32,
     color: egui::Color32,
     label_number: u8,
 ) -> bool {
@@ -47,7 +57,7 @@ fn draw_clickable_container(
         .show(ui, |ui| {
             // 2. Allocate the exact size for the rectangle inside the cell
             let (rect, response) = ui
-                .allocate_exact_size(egui::vec2(dynamic_size, dynamic_size), egui::Sense::click());
+                .allocate_exact_size(egui::vec2(cell_width, cell_height), egui::Sense::click());
 
             if response.clicked() {
                 clicked = true;
@@ -63,7 +73,7 @@ fn draw_clickable_container(
                 rect.center(),
                 egui::Align2::CENTER_CENTER,
                 format!("{}", label_number),
-                egui::FontId::proportional(dynamic_size * 0.2),
+                egui::FontId::proportional(cell_width * 0.2),
                 egui::Color32::WHITE,
             )
         });
@@ -72,23 +82,23 @@ fn draw_clickable_container(
 impl TheApp {
     fn build_main_grid(
         &mut self,
-        ui: &mut Ui,
-        initial_width: f32,
+        ui: &mut Ui
     ) -> egui::response::InnerResponse<()> {
-        let padding = 10.0;
+        let spacing = ui.spacing().item_spacing;
         let current_time = ui.input(|i| i.time);
         let table_dimension = self.table_properties.table_type.table_dimension();
-        let total_spacing = padding * (table_dimension.width as f32 + 1.0);
-        let dynamic_width = (initial_width
-            - (total_spacing / (table_dimension.width as f32 - 1.0)))
-            / table_dimension.width as f32;
+        let available_width = ui.available_width() - (spacing.x * (table_dimension.width as f32 - 1.0));
+        let available_height = ui.available_height() - (spacing.y * (table_dimension.height as f32 - 1.0));
+        let cell_width = (available_width / table_dimension.width as f32).floor();
+        let cell_height = (available_height / table_dimension.height as f32).floor();
 
         self.reset_error_cell(current_time);
 
         egui::Grid::new("main_grid")
-            .spacing([padding, padding])
-            .min_col_width(dynamic_width)
-            .min_row_height(dynamic_width)
+            .spacing(spacing)
+            .num_columns(table_dimension.width as usize)
+            .min_col_width(cell_width)
+            .min_row_height(cell_height)
             .show(ui, |ui| {
                 let mut current_cell_index = 1;
                 for _ in 1..=table_dimension.height {
@@ -102,7 +112,8 @@ impl TheApp {
                         let current_cell_color = self.get_cell_color(cell_value_properties);
                         if draw_clickable_container(
                             ui,
-                            dynamic_width,
+                            cell_width,
+                            cell_height,
                             current_cell_color,
                             cell_value_properties.value,
                         ) {
@@ -146,12 +157,7 @@ impl TheApp {
 impl eframe::App for TheApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         egui::CentralPanel::default().show_inside(ui, |ui| {
-            let initial_width = *self.inital_width.get_or_insert(ui.available_width());
-            let grid_response = self.build_main_grid(ui, initial_width);
-            let grid_size = grid_response.response.rect.size() + egui::vec2(20.0, 40.0);
-            if ui.input(|i| i.content_rect().size().ne(&grid_size)) {
-                ui.send_viewport_cmd(egui::ViewportCommand::InnerSize(grid_size))
-            }
+            let _grid_response = self.build_main_grid(ui);
         });
     }
 }
