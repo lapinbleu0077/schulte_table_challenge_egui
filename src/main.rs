@@ -27,8 +27,6 @@ fn main() -> eframe::Result {
 
 struct TheApp {
     table_properties: TableProperties,
-    initial_width: Option<f32>,
-    initial_height: Option<f32>,
 }
 
 impl Default for TheApp {
@@ -37,8 +35,6 @@ impl Default for TheApp {
             table_properties: TableProperties::new()
                 .table_type(TableType::default())
                 .build(),
-            initial_width: None,
-            initial_height: None
         }
     }
 }
@@ -89,19 +85,19 @@ impl TheApp {
         let table_dimension = self.table_properties.table_type.table_dimension();
         let available_width = ui.available_width();
         let available_height = ui.available_height();
-        let cell_width = ((available_width - (spacing.x * (table_dimension.width as f32 - 1.0))) / table_dimension.width as f32).floor() - 5.5;
-        let cell_height = ((available_height - (spacing.y * (table_dimension.height as f32 - 1.0))) / table_dimension.height as f32).floor() - 5.5;
+        let cell_width = ((available_width - (spacing.x * (table_dimension.column_count as f32 - 1.0))) / table_dimension.column_count as f32).floor() - 5.5;
+        let cell_height = ((available_height - (spacing.y * (table_dimension.row_count as f32 - 1.0))) / table_dimension.row_count as f32).floor() - 5.5;
 
         self.reset_error_cell(current_time);
         egui::Grid::new("main_grid")
             .spacing(spacing)
-            .num_columns(table_dimension.width as usize)
+            .num_columns(table_dimension.column_count as usize)
             .min_col_width(cell_width)
             .min_row_height(cell_height)
             .show(ui, |ui| {
                 let mut current_cell_index = 1;
-                for _ in 1..=table_dimension.height {
-                    for _ in 1..=table_dimension.width {
+                for _ in 1..=table_dimension.row_count {
+                    for _ in 1..=table_dimension.column_count {
                         let cell_value_properties = self
                             .table_properties
                             .cell_values

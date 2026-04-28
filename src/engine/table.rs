@@ -2,15 +2,15 @@ use rand::prelude::SliceRandom;
 use std::collections::HashMap;
 
 pub struct TableDimension {
-    pub height: u8,
-    pub width: u8,
+    pub row_count: u8,
+    pub column_count: u8,
 }
 
 #[derive(Default)]
 pub enum TableType {
     TwoByTwo,
-    ThreeByThree,
     #[default]
+    ThreeByThree,
     FourByFour,
     FiveByFive,
     SixBySix,
@@ -116,45 +116,45 @@ impl TableType {
     pub fn table_dimension(&self) -> TableDimension {
         match self {
             TableType::TwoByTwo => TableDimension {
-                height: 2,
-                width: 2,
+                row_count: 2,
+                column_count: 2,
             },
             TableType::ThreeByThree => TableDimension {
-                height: 3,
-                width: 3,
+                row_count: 3,
+                column_count: 3,
             },
             TableType::FourByFour => TableDimension {
-                height: 4,
-                width: 4,
+                row_count: 4,
+                column_count: 4,
             },
             TableType::FiveByFive => TableDimension {
-                height: 5,
-                width: 5,
+                row_count: 5,
+                column_count: 5,
             },
             TableType::SixBySix => TableDimension {
-                height: 6,
-                width: 6,
+                row_count: 6,
+                column_count: 6,
             },
             TableType::SevenBySeven => TableDimension {
-                height: 7,
-                width: 7,
+                row_count: 7,
+                column_count: 7,
             },
             TableType::EightByEight => TableDimension {
-                height: 8,
-                width: 8,
+                row_count: 8,
+                column_count: 8,
             },
             TableType::NineByNine => TableDimension {
-                height: 9,
-                width: 9,
+                row_count: 9,
+                column_count: 9,
             },
             TableType::TenByTen => TableDimension {
-                height: 10,
-                width: 10,
+                row_count: 10,
+                column_count: 10,
             },
         }
     }
     pub fn total_cells(&self) -> u8 {
         let height_width = self.table_dimension();
-        height_width.height * height_width.width
+        height_width.row_count * height_width.column_count
     }
 }
