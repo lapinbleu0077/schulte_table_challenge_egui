@@ -87,13 +87,12 @@ impl TheApp {
         let spacing = ui.spacing().item_spacing;
         let current_time = ui.input(|i| i.time);
         let table_dimension = self.table_properties.table_type.table_dimension();
-        let available_width = ui.available_width() - (spacing.x * (table_dimension.width as f32 - 1.0));
-        let available_height = ui.available_height() - (spacing.y * (table_dimension.height as f32 - 1.0));
-        let cell_width = (available_width / table_dimension.width as f32).floor();
-        let cell_height = (available_height / table_dimension.height as f32).floor();
+        let available_width = ui.available_width();
+        let available_height = ui.available_height();
+        let cell_width = ((available_width - (spacing.x * (table_dimension.width as f32 - 1.0))) / table_dimension.width as f32).floor() - 5.5;
+        let cell_height = ((available_height - (spacing.y * (table_dimension.height as f32 - 1.0))) / table_dimension.height as f32).floor() - 5.5;
 
         self.reset_error_cell(current_time);
-
         egui::Grid::new("main_grid")
             .spacing(spacing)
             .num_columns(table_dimension.width as usize)
