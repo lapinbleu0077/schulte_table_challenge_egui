@@ -60,10 +60,16 @@ impl eframe::App for TheApp {
                     self.schulte_grid
                         .build_main_grid(ui, &mut |game_event| match game_event {
                             GameTabEvents::RightCellClicked(cell_click_info) => {
-                                self.scores_tab.update_correct_score(cell_click_info.table_type,cell_click_info.cell_value);
+                                self.scores_tab.update_correct_score(
+                                    cell_click_info.table_type,
+                                    cell_click_info.cell_value,
+                                );
                             }
                             GameTabEvents::WrongCellClicked(cell_click_info) => {
-                                self.scores_tab.update_wrong_score(cell_click_info.table_type,cell_click_info.cell_value);
+                                self.scores_tab.update_wrong_score(
+                                    cell_click_info.table_type,
+                                    cell_click_info.cell_value,
+                                );
                             }
                             GameTabEvents::FinishCurrentGame => {}
                         });

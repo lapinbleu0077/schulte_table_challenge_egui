@@ -6,7 +6,7 @@ use eframe::egui::{Color32, Ui};
 pub struct CellClickInfo {
     pub table_type: TableType,
     pub cell_value: u8,
-    pub times_clicked: u32
+    pub times_clicked: u32,
 }
 pub enum GameTabEvents {
     RightCellClicked(CellClickInfo),
@@ -117,20 +117,20 @@ impl SchulteGrid {
                             current_cell_color,
                             cell_value_properties.value,
                         ) {
-                            let cellClickInfo = CellClickInfo {
+                            let cell_click_info = CellClickInfo {
                                 table_type: self.table_properties.table_type,
                                 cell_value: cell_value_properties.value,
-                                times_clicked: cell_value_properties.times_clicked
+                                times_clicked: cell_value_properties.times_clicked,
                             };
                             if self.table_properties.handle_cell_click(current_cell_index) {
                                 self.table_properties.last_error_cell = None;
-                                custom_event(GameTabEvents::RightCellClicked(cellClickInfo));
+                                custom_event(GameTabEvents::RightCellClicked(cell_click_info));
                             } else {
                                 self.table_properties.last_error_cell = Some(ErrorCell {
                                     last_cell_index_on_error: current_cell_index,
                                     expires_at: current_time + 0.9,
                                 });
-                                custom_event(GameTabEvents::WrongCellClicked(cellClickInfo));
+                                custom_event(GameTabEvents::WrongCellClicked(cell_click_info));
                             }
                         }
                         current_cell_index += 1;
