@@ -125,6 +125,10 @@ impl SchulteGrid {
                             if self.table_properties.handle_cell_click(current_cell_index) {
                                 self.table_properties.last_error_cell = None;
                                 custom_event(GameTabEvents::RightCellClicked(cell_click_info));
+
+                                if self.table_properties.cell_values.iter().all(|x| x.1.success) {
+                                    custom_event(GameTabEvents::FinishCurrentGame);
+                                }
                             } else {
                                 self.table_properties.last_error_cell = Some(ErrorCell {
                                     last_cell_index_on_error: current_cell_index,

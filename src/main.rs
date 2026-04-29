@@ -71,7 +71,9 @@ impl eframe::App for TheApp {
                                     cell_click_info.cell_value,
                                 );
                             }
-                            GameTabEvents::FinishCurrentGame => {}
+                            GameTabEvents::FinishCurrentGame => {
+                                self.scores_tab.finished_current_game();
+                            }
                         });
                 }
                 VisibleTab::Scores => {

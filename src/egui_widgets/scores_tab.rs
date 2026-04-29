@@ -1,3 +1,4 @@
+use std::cmp::min;
 use crate::engine::TableType;
 use chrono::{Local, NaiveDateTime};
 use eframe::egui;
@@ -90,6 +91,7 @@ impl ScoresTab {
                     .column(Column::initial(100.0))
                     .column(Column::initial(100.0))
                     .column(Column::initial(100.0))
+                    .column(Column::initial(100.0))
                     .striped(true)
                     .resizable(true)
                     .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
@@ -105,6 +107,9 @@ impl ScoresTab {
                         });
                         header.col(|ui| {
                             ui.label("End Time");
+                        });
+                        header.col(|ui| {
+                            ui.label("Duration");
                         });
                     })
                     .body(|body| {
@@ -135,6 +140,10 @@ impl ScoresTab {
                                     ui.label(finish_time.format("%H:%M:%S").to_string());
                                 }
                             });
+
+                            row.col(|ui| {
+                                ui.label(self.game_duration(&item));
+                            });
                         })
                     });
             }
@@ -163,5 +172,28 @@ impl ScoresTab {
             .entry(cell_value)
             .or_insert(CellStats::default());
         cell_stats.times_clicked += 1;
+    }
+
+    pub fn finished_current_game(&mut self) {
+        let current_score_row = self
+            .scores
+            .get_mut(&self.current_score_position).expect("Unable to get the current score");
+
+        current_score_row.finish_time = Some(Local::now().naive_local());
+        self.current_score_position += 1;
+    }
+
+    pub fn game_duration(&self, score_row: &ScoreRow) -> String {
+        match score_row.finish_time {
+            None => {
+                "".to_string()
+            }
+            Some(finish_time) => {
+                let duration_seconds = (finish_time - score_row.start_time.unwrap()).num_seconds();
+                let minutes = duration_seconds / 60;
+                let seconds = duration_seconds % 60;
+                format!("{:02}:{:02}",minutes, seconds)
+            }
+        }
     }
 }
