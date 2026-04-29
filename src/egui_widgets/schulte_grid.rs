@@ -3,6 +3,17 @@ use crate::engine::table::{CellProperties, ErrorCell, TableProperties};
 use eframe::egui;
 use eframe::egui::{Color32, Ui};
 
+pub struct CellClickInfo {
+    pub table_type: TableType,
+    pub cell_value: u8,
+    pub times_clicked: u32
+}
+pub enum GameTabEvents {
+    RightCellClicked(CellClickInfo),
+    WrongCellClicked(CellClickInfo),
+    FinishCurrentGame,
+}
+
 pub struct SchulteGrid {
     pub table_properties: TableProperties,
 }
@@ -22,10 +33,10 @@ impl SchulteGrid {
 
     pub fn draw_clickable_container(
         &self,
-        ui: &mut egui::Ui,
+        ui: &mut Ui,
         cell_width: f32,
         cell_height: f32,
-        color: egui::Color32,
+        color: Color32,
         label_number: u8,
     ) -> bool {
         let mut clicked = false;
@@ -41,7 +52,7 @@ impl SchulteGrid {
                     clicked = true;
                 }
                 let visual_color = if response.hovered() {
-                    egui::Color32::GREEN
+                    Color32::GREEN
                 } else {
                     color
                 };
@@ -52,13 +63,20 @@ impl SchulteGrid {
                     egui::Align2::CENTER_CENTER,
                     format!("{}", label_number),
                     egui::FontId::proportional(cell_width * 0.2),
-                    egui::Color32::WHITE,
+                    Color32::WHITE,
                 )
             });
         clicked
     }
 
-    pub fn build_main_grid(&mut self, ui: &mut Ui) -> egui::response::InnerResponse<()> {
+    pub fn build_main_grid<F>(
+        &mut self,
+        ui: &mut Ui,
+        custom_event: &mut F,
+    ) -> egui::response::InnerResponse<()>
+    where
+        F: FnMut(GameTabEvents),
+    {
         let spacing = ui.spacing().item_spacing;
         let current_time = ui.input(|i| i.time);
         let table_dimension = self.table_properties.table_type.table_dimension();
@@ -99,13 +117,20 @@ impl SchulteGrid {
                             current_cell_color,
                             cell_value_properties.value,
                         ) {
+                            let cellClickInfo = CellClickInfo {
+                                table_type: self.table_properties.table_type,
+                                cell_value: cell_value_properties.value,
+                                times_clicked: cell_value_properties.times_clicked
+                            };
                             if self.table_properties.handle_cell_click(current_cell_index) {
                                 self.table_properties.last_error_cell = None;
+                                custom_event(GameTabEvents::RightCellClicked(cellClickInfo));
                             } else {
                                 self.table_properties.last_error_cell = Some(ErrorCell {
                                     last_cell_index_on_error: current_cell_index,
                                     expires_at: current_time + 0.9,
                                 });
+                                custom_event(GameTabEvents::WrongCellClicked(cellClickInfo));
                             }
                         }
                         current_cell_index += 1;

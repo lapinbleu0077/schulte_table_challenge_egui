@@ -2,7 +2,8 @@ pub mod egui_widgets;
 mod engine;
 
 use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, VisibleTab};
-use crate::egui_widgets::schulte_grid::SchulteGrid;
+use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGrid};
+use crate::egui_widgets::scores_tab::ScoresTab;
 use crate::egui_widgets::settings_section::{SettingsEvents, SettingsGroup};
 use crate::engine::table::TableProperties;
 use eframe::egui::Ui;
@@ -34,6 +35,7 @@ struct TheApp {
     schulte_grid: SchulteGrid,
     settings_group: SettingsGroup,
     visible_tab: VisibleTab,
+    scores_tab: ScoresTab,
 }
 
 impl eframe::App for TheApp {
@@ -55,9 +57,21 @@ impl eframe::App for TheApp {
 
             match self.visible_tab {
                 VisibleTab::Game => {
-                    self.schulte_grid.build_main_grid(ui);
+                    self.schulte_grid
+                        .build_main_grid(ui, &mut |game_event| match game_event {
+                            GameTabEvents::RightCellClicked(cell_click_info) => {
+                                self.scores_tab.update_correct_score(cell_click_info.table_type,cell_click_info.cell_value);
+                            }
+                            GameTabEvents::WrongCellClicked(cell_click_info) => {
+                                self.scores_tab.update_wrong_score(cell_click_info.table_type,cell_click_info.cell_value);
+                            }
+                            GameTabEvents::FinishCurrentGame => {}
+                        });
                 }
-                VisibleTab::Scores => {}
+                VisibleTab::Scores => {
+                    self.scores_tab
+                        .build_scores_section(ui, &mut |scores_tab_event| {});
+                }
                 VisibleTab::Settings => {
                     self.settings_group
                         .generate_settings_section(

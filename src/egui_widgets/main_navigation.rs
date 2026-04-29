@@ -1,5 +1,5 @@
 use eframe::egui;
-use eframe::egui::{Ui, Vec2, vec2};
+use eframe::egui::{Ui, Vec2};
 
 #[derive(Default)]
 pub enum VisibleTab {
