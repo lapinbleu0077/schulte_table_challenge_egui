@@ -28,7 +28,7 @@ pub struct CellProperties {
 
 pub struct ErrorCell {
     pub last_cell_index_on_error: u8,
-    pub expires_at : f64
+    pub expires_at: f64,
 }
 
 pub struct TableProperties {
