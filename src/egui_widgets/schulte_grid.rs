@@ -4,20 +4,22 @@ use eframe::egui;
 use eframe::egui::{Color32, Ui};
 
 pub struct SchulteGrid {
-    table_properties: TableProperties,
+    pub table_properties: TableProperties,
 }
 
 impl Default for SchulteGrid {
     fn default() -> Self {
-        Self {
-            table_properties: TableProperties::new()
-                .table_type(TableType::default())
-                .build(),
-        }
+        SchulteGrid::new(TableType::default())
     }
 }
 
 impl SchulteGrid {
+    pub fn new(table_type: TableType) -> Self {
+        Self {
+            table_properties: TableProperties::new().table_type(table_type).build(),
+        }
+    }
+
     pub fn draw_clickable_container(
         &self,
         ui: &mut egui::Ui,

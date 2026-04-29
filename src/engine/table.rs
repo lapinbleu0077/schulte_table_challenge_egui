@@ -1,12 +1,14 @@
 use rand::prelude::SliceRandom;
 use std::collections::HashMap;
+use std::fmt::{Display, Formatter};
+use strum_macros::EnumIter;
 
 pub struct TableDimension {
     pub row_count: u8,
     pub column_count: u8,
 }
 
-#[derive(Default)]
+#[derive(Default, PartialEq, EnumIter, Copy, Clone)]
 pub enum TableType {
     TwoByTwo,
     #[default]
@@ -19,6 +21,22 @@ pub enum TableType {
     NineByNine,
     TenByTen,
 }
+impl Display for TableType {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TableType::TwoByTwo => write!(f, "Two by Two"),
+            TableType::ThreeByThree => write!(f, "Three by Three"),
+            TableType::FourByFour => write!(f, "Four by Four"),
+            TableType::FiveByFive => write!(f, "Five by Five"),
+            TableType::SixBySix => write!(f, "Six by Six"),
+            TableType::SevenBySeven => write!(f, "Seven by Seven"),
+            TableType::EightByEight => write!(f, "Eight by Eight"),
+            TableType::NineByNine => write!(f, "Nine by Nine"),
+            TableType::TenByTen => write!(f, "Ten by Ten"),
+        }
+    }
+}
+
 pub struct CellProperties {
     pub cell_index: u8,
     pub value: u8,
