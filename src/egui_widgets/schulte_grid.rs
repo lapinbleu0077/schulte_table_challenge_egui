@@ -11,23 +11,23 @@ pub struct CellClickInfo {
 pub enum GameTabEvents {
 	RightCellClicked(CellClickInfo),
 	WrongCellClicked(CellClickInfo),
-	ShowGameOverPopup
+	ShowGameOverPopup,
 }
 
-pub struct SchulteGrid {
-	pub table_properties: TableProperties
+pub struct SchulteGridTab {
+	pub table_properties: TableProperties,
 }
 
-impl Default for SchulteGrid {
+impl Default for SchulteGridTab {
 	fn default() -> Self {
-		SchulteGrid::new(TableType::default())
+		SchulteGridTab::new(TableType::default())
 	}
 }
 
-impl SchulteGrid {
+impl SchulteGridTab {
 	pub fn new(table_type: TableType) -> Self {
 		Self {
-			table_properties: TableProperties::new().table_type(table_type).build()
+			table_properties: TableProperties::new().table_type(table_type).build(),
 		}
 	}
 

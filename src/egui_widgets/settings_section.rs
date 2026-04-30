@@ -8,11 +8,11 @@ pub enum SettingsEvents {
 }
 
 #[derive(Default)]
-pub struct SettingsGroup {
+pub struct SettingsTab {
 	current_table_type: TableType,
 }
 
-impl SettingsGroup {
+impl SettingsTab {
 	pub fn generate_settings_section<F>(
 		&mut self, ui: &mut Ui, custom_event: &mut F,
 	) -> egui::response::InnerResponse<()>
