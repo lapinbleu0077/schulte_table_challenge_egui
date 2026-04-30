@@ -6,9 +6,14 @@ use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGrid};
 use crate::egui_widgets::scores_tab::ScoresTab;
 use crate::egui_widgets::settings_section::{SettingsEvents, SettingsGroup};
 use crate::engine::table::TableProperties;
-use eframe::egui::Ui;
+use eframe::egui::{Context, Ui};
 use eframe::{Frame, egui};
 use std::default::Default;
+
+pub enum GameFinishPopupEvents {
+	StartAnotherGame,
+	ExitProgram
+}
 
 fn main() -> eframe::Result {
 	let options = eframe::NativeOptions {
@@ -36,6 +41,7 @@ struct TheApp {
 	settings_group: SettingsGroup,
 	visible_tab: VisibleTab,
 	scores_tab: ScoresTab,
+	show_finish_game_popup : bool
 }
 
 impl eframe::App for TheApp {
@@ -67,8 +73,8 @@ impl eframe::App for TheApp {
 								self.scores_tab
 									.update_wrong_score(cell_click_info.table_type, cell_click_info.cell_value);
 							}
-							GameTabEvents::FinishCurrentGame => {
-								self.scores_tab.finished_current_game();
+							GameTabEvents::ShowGameOverPopup => {
+								self.show_finish_game_popup = true;
 							}
 						});
 				}
@@ -87,4 +93,43 @@ impl eframe::App for TheApp {
 			}
 		});
 	}
+
+	fn update(&mut self, ctx: &Context, _frame: &mut Frame) {
+		if self.show_finish_game_popup {
+			show_game_finish_popup(ctx, &mut |finish_game_event| {
+				match finish_game_event {
+					GameFinishPopupEvents::StartAnotherGame => {
+						self.schulte_grid.reset_game_grid();
+						self.scores_tab.finished_current_game();
+						self.show_finish_game_popup = false;
+					}
+					GameFinishPopupEvents::ExitProgram => {
+						ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+					}
+				}
+			});
+		}
+	}
+}
+
+pub fn show_game_finish_popup<F>(ctx: &Context, custom_event: &mut F)
+where
+	F: FnMut(GameFinishPopupEvents),
+{
+	egui::Window::new("Game Over")
+		.collapsible(false)
+		.resizable(false)
+		.anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+		.show(ctx, |ui| {
+			ui.label("Congrats, you win ! Do you want to start over or exit ? ");
+			ui.horizontal(|ui| {
+				if ui.button("Start Over").clicked() {
+					custom_event(GameFinishPopupEvents::StartAnotherGame);
+				}
+
+				if ui.button("Exit Game").clicked() {
+					custom_event(GameFinishPopupEvents::ExitProgram);
+				}
+			})
+		});
 }

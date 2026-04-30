@@ -11,11 +11,11 @@ pub struct CellClickInfo {
 pub enum GameTabEvents {
 	RightCellClicked(CellClickInfo),
 	WrongCellClicked(CellClickInfo),
-	FinishCurrentGame,
+	ShowGameOverPopup
 }
 
 pub struct SchulteGrid {
-	pub table_properties: TableProperties,
+	pub table_properties: TableProperties
 }
 
 impl Default for SchulteGrid {
@@ -27,7 +27,7 @@ impl Default for SchulteGrid {
 impl SchulteGrid {
 	pub fn new(table_type: TableType) -> Self {
 		Self {
-			table_properties: TableProperties::new().table_type(table_type).build(),
+			table_properties: TableProperties::new().table_type(table_type).build()
 		}
 	}
 
@@ -110,10 +110,7 @@ impl SchulteGrid {
 								custom_event(GameTabEvents::RightCellClicked(cell_click_info));
 
 								if self.is_game_over() {
-									self.table_properties = TableProperties::new()
-										.table_type(self.table_properties.table_type)
-										.build();
-									custom_event(GameTabEvents::FinishCurrentGame);
+									custom_event(GameTabEvents::ShowGameOverPopup);
 								}
 							} else {
 								self.table_properties.last_error_cell = Some(ErrorCell {
@@ -134,6 +131,11 @@ impl SchulteGrid {
 		self.table_properties.cell_values.iter().all(|x| x.1.success)
 	}
 
+	pub fn reset_game_grid(&mut self) {
+		self.table_properties = TableProperties::new()
+			.table_type(self.table_properties.table_type)
+			.build();
+	}
 	pub fn reset_error_cell(&mut self, current_time: f64) {
 		if let Some(last_error_cell) = self.table_properties.last_error_cell.as_mut()
 			&& current_time > last_error_cell.expires_at

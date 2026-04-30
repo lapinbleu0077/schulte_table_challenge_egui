@@ -75,7 +75,6 @@ impl ScoresTab {
 	where
 		F: FnMut(ScoresTabEvents),
 	{
-		let spacing = ui.spacing().item_spacing;
 		ui.vertical_centered(|ui| {
 			if self.scores.is_empty() {
 				ui.strong("No scores are available !");
