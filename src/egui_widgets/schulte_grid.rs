@@ -60,12 +60,21 @@ impl SchulteGridTab {
 		clicked
 	}
 
-	pub fn build_main_grid<F>(&mut self, ui: &mut Ui, custom_event: &mut F) -> egui::response::InnerResponse<()>
+	pub fn build_main_grid<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
 	where
 		F: FnMut(GameTabEvents),
 	{
-		let spacing = ui.spacing().item_spacing;
 		let current_time = ui.input(|i| i.time);
+		self.reset_error_cell(current_time);
+		self.generate_main_grid(ui, custom_event);
+	}
+
+	fn generate_main_grid<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
+	where
+		F: FnMut(GameTabEvents),
+	{
+		let current_time = ui.input(|i| i.time);
+		let spacing = ui.spacing().item_spacing;
 		let table_dimension = self.table_properties.table_type.table_dimension();
 		let available_width = ui.available_width();
 		let available_height = ui.available_height();
@@ -76,7 +85,6 @@ impl SchulteGridTab {
 			/ table_dimension.row_count as f32)
 			.floor() - 5.5;
 
-		self.reset_error_cell(current_time);
 		egui::Grid::new("main_grid")
 			.spacing(spacing)
 			.num_columns(table_dimension.column_count as usize)
@@ -124,7 +132,7 @@ impl SchulteGridTab {
 					}
 					ui.end_row();
 				}
-			})
+			});
 	}
 
 	fn is_game_over(&self) -> bool {

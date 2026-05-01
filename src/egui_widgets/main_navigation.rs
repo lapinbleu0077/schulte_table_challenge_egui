@@ -19,9 +19,7 @@ pub enum NavigationEvents {
 pub struct MainNavigation;
 
 impl MainNavigation {
-	pub fn generate_navigation_section<F>(
-		&mut self, ui: &mut Ui, custom_event: &mut F,
-	) -> egui::response::InnerResponse<()>
+	pub fn generate_navigation_section<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
 	where
 		F: FnMut(NavigationEvents),
 	{
@@ -44,6 +42,6 @@ impl MainNavigation {
 				if ui.add_sized(cell_size, egui::Button::new("Settings")).clicked() {
 					custom_event(NavigationEvents::ClickedSettingsTab);
 				}
-			})
+			});
 	}
 }

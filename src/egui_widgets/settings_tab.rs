@@ -13,9 +13,7 @@ pub struct SettingsTab {
 }
 
 impl SettingsTab {
-	pub fn generate_settings_section<F>(
-		&mut self, ui: &mut Ui, custom_event: &mut F,
-	) -> egui::response::InnerResponse<()>
+	pub fn generate_settings_section<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
 	where
 		F: FnMut(SettingsEvents),
 	{
@@ -38,6 +36,6 @@ impl SettingsTab {
 					});
 
 				ui.end_row();
-			})
+			});
 	}
 }

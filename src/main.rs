@@ -5,7 +5,7 @@ use crate::egui_widgets::game_finish_popup::{GameFinishPopup, GameFinishPopupEve
 use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, VisibleTab};
 use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
-use crate::egui_widgets::settings_section::{SettingsEvents, SettingsTab};
+use crate::egui_widgets::settings_tab::{SettingsEvents, SettingsTab};
 use eframe::egui::{Context, Ui};
 use eframe::{Frame, egui};
 use std::default::Default;
@@ -42,19 +42,18 @@ struct TheApp {
 impl eframe::App for TheApp {
 	fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
 		egui::CentralPanel::default().show_inside(ui, |ui| {
-			let _navigation_section =
-				self.main_navigation
-					.generate_navigation_section(ui, &mut |nav_event| match nav_event {
-						NavigationEvents::ClickedGameTab => {
-							self.visible_tab = VisibleTab::Game;
-						}
-						NavigationEvents::ClickedScoresTab => {
-							self.visible_tab = VisibleTab::Scores;
-						}
-						NavigationEvents::ClickedSettingsTab => {
-							self.visible_tab = VisibleTab::Settings;
-						}
-					});
+			self.main_navigation
+				.generate_navigation_section(ui, &mut |nav_event| match nav_event {
+					NavigationEvents::ClickedGameTab => {
+						self.visible_tab = VisibleTab::Game;
+					}
+					NavigationEvents::ClickedScoresTab => {
+						self.visible_tab = VisibleTab::Scores;
+					}
+					NavigationEvents::ClickedSettingsTab => {
+						self.visible_tab = VisibleTab::Settings;
+					}
+				});
 
 			match self.visible_tab {
 				VisibleTab::Game => {

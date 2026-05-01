@@ -72,8 +72,7 @@ pub struct ScoresTab {
 }
 
 impl ScoresTab {
-	pub fn build_scores_section(&mut self, ui: &mut Ui)
-	{
+	pub fn build_scores_section(&mut self, ui: &mut Ui) {
 		ui.set_width(ui.available_width());
 		egui::Frame::new().inner_margin(10.0).show(ui, |ui| {
 			if self.scores.is_empty() {
