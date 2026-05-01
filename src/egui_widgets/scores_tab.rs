@@ -18,6 +18,7 @@ pub struct ScoreRow {
 	pub start_time: Option<NaiveDateTime>,
 	pub finish_time: Option<NaiveDateTime>,
 	pub is_ready: bool,
+	pub won_game: bool,
 }
 
 impl Default for ScoreRow {
@@ -30,6 +31,7 @@ impl Default for ScoreRow {
 			start_time: None,
 			finish_time: None,
 			is_ready: false,
+			won_game: false
 		}
 	}
 }
@@ -99,6 +101,7 @@ impl ScoresTab {
 			.column(Column::remainder().at_least(120.0))
 			.column(Column::remainder().at_least(120.0))
 			.column(Column::remainder().at_least(120.0))
+			.column(Column::remainder().at_least(120.0))
 			.striped(true)
 			.resizable(true)
 			.cell_layout(egui::Layout::left_to_right(egui::Align::Center))
@@ -117,6 +120,9 @@ impl ScoresTab {
 				});
 				header.col(|ui| {
 					ui.label("Duration");
+				});
+				header.col(|ui| {
+					ui.label("Won Game?");
 				});
 			})
 			.body(|body| {
@@ -151,6 +157,9 @@ impl ScoresTab {
 					row.col(|ui| {
 						ui.label(self.game_duration(item));
 					});
+					row.col(|ui| {
+						ui.label(if item.won_game { "Yes" } else { "No" });
+					});
 				})
 			});
 	}
@@ -160,6 +169,7 @@ impl ScoresTab {
 		current_score_row.score += 1;
 		let cell_stats = current_score_row.cell_stats.entry(cell_value).or_default();
 		cell_stats.times_clicked += 1;
+		self.update_game_won();
 	}
 
 	pub fn update_wrong_score(&mut self, table_type: TableType, cell_value: u8) {
@@ -176,6 +186,11 @@ impl ScoresTab {
 				.game_number(self.current_score_position + 1)
 				.build(),
 		)
+	}
+
+	fn update_game_won(&mut self) {
+		let current_game_row = self.get_current_score_row();
+		current_game_row.won_game = current_game_row.score == current_game_row.table_type.total_cells() as u32;
 	}
 
 	pub fn finished_current_game(&mut self) {
