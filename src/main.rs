@@ -74,7 +74,7 @@ impl eframe::App for TheApp {
 						});
 				}
 				VisibleTab::Scores => {
-					self.scores_tab.build_scores_section(ui, &mut |scores_tab_event| {});
+					self.scores_tab.build_scores_section(ui);
 				}
 				VisibleTab::Settings => {
 					self.settings_tab

@@ -31,7 +31,7 @@ impl Default for ScoreRow {
 			start_time: None,
 			finish_time: None,
 			is_ready: false,
-			won_game: false
+			won_game: false,
 		}
 	}
 }
@@ -71,12 +71,8 @@ pub struct ScoresTab {
 	pub scores: HashMap<u32, ScoreRow>,
 }
 
-pub enum ScoresTabEvents {}
-
 impl ScoresTab {
-	pub fn build_scores_section<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
-	where
-		F: FnMut(ScoresTabEvents),
+	pub fn build_scores_section(&mut self, ui: &mut Ui)
 	{
 		ui.set_width(ui.available_width());
 		egui::Frame::new().inner_margin(10.0).show(ui, |ui| {
@@ -89,6 +85,12 @@ impl ScoresTab {
 					egui::ScrollArea::vertical().show(ui, |ui| {
 						self.build_scores_table(ui);
 					});
+				});
+				ui.vertical_centered(|ui| {
+					ui.add_space(20.0);
+					if ui.button("Clear Scores").clicked() {
+						self.reset_all();
+					}
 				});
 			}
 		});
@@ -211,5 +213,10 @@ impl ScoresTab {
 				format!("{:02}:{:02}", minutes, seconds)
 			}
 		}
+	}
+
+	fn reset_all(&mut self) {
+		self.scores.clear();
+		self.current_score_position = 0;
 	}
 }
