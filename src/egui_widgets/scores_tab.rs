@@ -65,6 +65,7 @@ impl ScoreRow {
 #[derive(Default)]
 pub struct ScoresTab {
 	pub current_score_position: u32,
+	pub current_table_type: TableType,
 	pub scores: HashMap<u32, ScoreRow>,
 }
 
@@ -154,33 +155,31 @@ impl ScoresTab {
 			});
 	}
 	pub fn update_correct_score(&mut self, table_type: TableType, cell_value: u8) {
-		let current_score_row = self.scores.entry(self.current_score_position).or_insert(
-			ScoreRow::new()
-				.table_type(table_type)
-				.game_number(self.current_score_position + 1)
-				.build(),
-		);
+		self.current_table_type = table_type;
+		let current_score_row = self.get_current_score_row();
 		current_score_row.score += 1;
-		current_score_row.cell_stats.entry(cell_value).or_default();
-	}
-
-	pub fn update_wrong_score(&mut self, table_type: TableType, cell_value: u8) {
-		let current_score_row = self.scores.entry(self.current_score_position).or_insert(
-			ScoreRow::new()
-				.table_type(table_type)
-				.game_number(self.current_score_position + 1)
-				.build(),
-		);
 		let cell_stats = current_score_row.cell_stats.entry(cell_value).or_default();
 		cell_stats.times_clicked += 1;
 	}
 
-	pub fn finished_current_game(&mut self) {
-		let current_score_row = self
-			.scores
-			.get_mut(&self.current_score_position)
-			.expect("Unable to get the current score");
+	pub fn update_wrong_score(&mut self, table_type: TableType, cell_value: u8) {
+		self.current_table_type = table_type;
+		let current_score_row = self.get_current_score_row();
+		let cell_stats = current_score_row.cell_stats.entry(cell_value).or_default();
+		cell_stats.times_clicked += 1;
+	}
 
+	fn get_current_score_row(&mut self) -> &mut ScoreRow {
+		self.scores.entry(self.current_score_position).or_insert(
+			ScoreRow::new()
+				.table_type(self.current_table_type)
+				.game_number(self.current_score_position + 1)
+				.build(),
+		)
+	}
+
+	pub fn finished_current_game(&mut self) {
+		let current_score_row = self.get_current_score_row();
 		current_score_row.finish_time = Some(Local::now().naive_local());
 		self.current_score_position += 1;
 	}

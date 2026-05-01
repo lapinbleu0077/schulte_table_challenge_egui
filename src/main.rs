@@ -7,7 +7,7 @@ use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
 use crate::egui_widgets::settings_section::{SettingsEvents, SettingsTab};
 use eframe::egui::{Context, Ui};
-use eframe::{egui, Frame};
+use eframe::{Frame, egui};
 use std::default::Default;
 
 fn main() -> eframe::Result {
