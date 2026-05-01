@@ -16,6 +16,7 @@ pub enum GameTabEvents {
 
 pub struct SchulteGridTab {
 	pub table_properties: TableProperties,
+	pub show_red_circle: bool
 }
 
 impl Default for SchulteGridTab {
@@ -28,6 +29,7 @@ impl SchulteGridTab {
 	pub fn new(table_type: TableType) -> Self {
 		Self {
 			table_properties: TableProperties::new().table_type(table_type).build(),
+			show_red_circle: true
 		}
 	}
 
@@ -85,7 +87,7 @@ impl SchulteGridTab {
 			/ table_dimension.row_count as f32)
 			.floor() - 5.5;
 
-		egui::Grid::new("main_grid")
+		let grid_response = egui::Grid::new("main_grid")
 			.spacing(spacing)
 			.num_columns(table_dimension.column_count as usize)
 			.min_col_width(cell_width)
@@ -133,10 +135,25 @@ impl SchulteGridTab {
 					ui.end_row();
 				}
 			});
+
+		if self.show_red_circle {
+			self.set_red_circle(ui);
+		}
 	}
 
 	fn is_game_over(&self) -> bool {
 		self.table_properties.cell_values.iter().all(|x| x.1.success)
+	}
+
+	fn set_red_circle(&self, ui: &mut Ui) {
+		let painter = ui.painter();
+		let center = ui.max_rect().center();
+		let radius = 5.0;
+		painter.circle_filled(
+			center,
+			radius,
+			Color32::RED
+		);
 	}
 
 	pub fn reset_game_grid(&mut self) {

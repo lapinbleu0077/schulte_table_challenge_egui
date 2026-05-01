@@ -1,6 +1,6 @@
 use crate::egui_widgets::game_finish_popup::{GameFinishPopup, GameFinishPopupEvents};
 use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, VisibleTab};
-use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGridTab};
+use crate::egui_widgets::schulte_grid_tab::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
 //use crate::egui_widgets::settings_tab::{SettingsEvents, SettingsTab};
 use crate::egui_widgets::settings_popup::{SettingsEvents, SettingsPopup};
@@ -82,6 +82,9 @@ impl eframe::App for TheApp {
 					self.scores_tab.finished_current_game();
 					self.schulte_grid_tab.reset_game_grid_with_table_type(table_type);
 					self.settings_popup.show_settings_popup = false;
+				}
+				SettingsEvents::ChangeRedDotVisability(enabled_state) => {
+					self.schulte_grid_tab.show_red_circle = enabled_state;
 				}
 			};
 		}
