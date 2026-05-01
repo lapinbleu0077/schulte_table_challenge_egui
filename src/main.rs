@@ -6,9 +6,8 @@ use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, Vis
 use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
 use crate::egui_widgets::settings_section::{SettingsEvents, SettingsTab};
-use crate::engine::table::TableProperties;
 use eframe::egui::{Context, Ui};
-use eframe::{Frame, egui};
+use eframe::{egui, Frame};
 use std::default::Default;
 
 fn main() -> eframe::Result {
@@ -81,8 +80,8 @@ impl eframe::App for TheApp {
 					self.settings_tab
 						.generate_settings_section(ui, &mut |settings_event| match settings_event {
 							SettingsEvents::ChangeSchulteGrid(table_type) => {
-								self.schulte_grid_tab.table_properties =
-									TableProperties::new().table_type(table_type).build()
+								self.scores_tab.finished_current_game();
+								self.schulte_grid_tab.reset_game_grid_with_table_type(table_type);
 							}
 						});
 				}
@@ -91,6 +90,7 @@ impl eframe::App for TheApp {
 	}
 
 	fn update(&mut self, ctx: &Context, _frame: &mut Frame) {
+		//ctx.set_debug_on_hover(true);
 		if self.game_finish_popup.show_finish_game_popup
 			&& let Some(popup_event) = self.game_finish_popup.show_game_finish_popup(ctx)
 		{

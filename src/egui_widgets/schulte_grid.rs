@@ -136,6 +136,12 @@ impl SchulteGridTab {
 			.table_type(self.table_properties.table_type)
 			.build();
 	}
+	pub fn reset_game_grid_with_table_type(&mut self, table_type: TableType) {
+		self.table_properties.table_type = table_type;
+		self.table_properties = TableProperties::new()
+			.table_type(self.table_properties.table_type)
+			.build();
+	}
 	pub fn reset_error_cell(&mut self, current_time: f64) {
 		if let Some(last_error_cell) = self.table_properties.last_error_cell.as_mut()
 			&& current_time > last_error_cell.expires_at

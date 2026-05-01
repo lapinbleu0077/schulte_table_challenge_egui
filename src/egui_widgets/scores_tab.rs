@@ -71,78 +71,88 @@ pub struct ScoresTab {
 pub enum ScoresTabEvents {}
 
 impl ScoresTab {
-	pub fn build_scores_section<F>(&mut self, ui: &mut Ui, custom_event: &mut F) -> egui::response::InnerResponse<()>
+	pub fn build_scores_section<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
 	where
 		F: FnMut(ScoresTabEvents),
 	{
-		ui.vertical_centered(|ui| {
+		ui.set_width(ui.available_width());
+		egui::Frame::new().inner_margin(10.0).show(ui, |ui| {
 			if self.scores.is_empty() {
-				ui.strong("No scores are available !");
+				ui.vertical_centered_justified(|ui| {
+					ui.strong("No scores are available !");
+				});
 			} else {
-				TableBuilder::new(ui)
-					.column(Column::initial(100.0))
-					.column(Column::initial(100.0))
-					.column(Column::initial(100.0))
-					.column(Column::initial(100.0))
-					.column(Column::initial(100.0))
-					.striped(true)
-					.resizable(true)
-					.cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-					.header(20.0, |mut header| {
-						header.col(|ui| {
-							ui.label("Game #");
-						});
-						header.col(|ui| {
-							ui.label("Game Type");
-						});
-						header.col(|ui| {
-							ui.label("Start Time");
-						});
-						header.col(|ui| {
-							ui.label("End Time");
-						});
-						header.col(|ui| {
-							ui.label("Duration");
-						});
-					})
-					.body(|body| {
-						let row_height = 25.0;
-						body.rows(row_height, self.scores.len(), |mut row| {
-							let index = row.index() as u32;
-							let item = &self.scores[&index];
-							row.col(|ui| {
-								ui.label(item.game_number.to_string());
-							});
-							row.col(|ui| {
-								ui.label(item.table_type.to_string());
-							});
-							row.col(|ui| {
-								ui.label(
-									item.start_time
-										.expect("Unable to get the start time for the row")
-										.format("%H:%M:%S")
-										.to_string(),
-								);
-							});
-
-							row.col(|ui| match item.finish_time {
-								None => {
-									ui.label("");
-								}
-								Some(finish_time) => {
-									ui.label(finish_time.format("%H:%M:%S").to_string());
-								}
-							});
-
-							row.col(|ui| {
-								ui.label(self.game_duration(item));
-							});
-						})
+				ui.vertical_centered_justified(|ui| {
+					egui::ScrollArea::vertical().show(ui, |ui| {
+						self.build_scores_table(ui);
 					});
+				});
 			}
-		})
+		});
 	}
 
+	fn build_scores_table(&self, ui: &mut Ui) {
+		TableBuilder::new(ui)
+			.column(Column::initial(100.0))
+			.column(Column::remainder().at_least(120.0))
+			.column(Column::remainder().at_least(120.0))
+			.column(Column::remainder().at_least(120.0))
+			.column(Column::remainder().at_least(120.0))
+			.striped(true)
+			.resizable(true)
+			.cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+			.header(20.0, |mut header| {
+				header.col(|ui| {
+					ui.label("Game #");
+				});
+				header.col(|ui| {
+					ui.label("Game Type");
+				});
+				header.col(|ui| {
+					ui.label("Start Time");
+				});
+				header.col(|ui| {
+					ui.label("End Time");
+				});
+				header.col(|ui| {
+					ui.label("Duration");
+				});
+			})
+			.body(|body| {
+				let row_height = 25.0;
+				body.rows(row_height, self.scores.len(), |mut row| {
+					let index = row.index() as u32;
+					let item = &self.scores[&index];
+					row.col(|ui| {
+						ui.label(item.game_number.to_string());
+					});
+					row.col(|ui| {
+						ui.label(item.table_type.to_string());
+					});
+					row.col(|ui| {
+						ui.label(
+							item.start_time
+								.expect("Unable to get the start time for the row")
+								.format("%H:%M:%S")
+								.to_string(),
+						);
+					});
+
+					row.col(|ui| match item.finish_time {
+						None => {
+							ui.label("");
+						}
+						Some(finish_time) => {
+							ui.label(finish_time.format("%H:%M:%S").to_string());
+						}
+					});
+
+					row.col(|ui| {
+						ui.label(self.game_duration(item));
+					});
+				})
+			});
+	}
 	pub fn update_correct_score(&mut self, table_type: TableType, cell_value: u8) {
 		let current_score_row = self.scores.entry(self.current_score_position).or_insert(
 			ScoreRow::new()
