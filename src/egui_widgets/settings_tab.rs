@@ -1,4 +1,4 @@
-use crate::engine::TableType;
+use crate::game_engine::TableType;
 use eframe::egui;
 use eframe::egui::Ui;
 use strum::IntoEnumIterator;

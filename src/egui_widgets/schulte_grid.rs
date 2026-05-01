@@ -1,5 +1,5 @@
-use crate::engine::TableType;
-use crate::engine::table::{CellProperties, ErrorCell, TableProperties};
+use crate::game_engine::TableType;
+use crate::game_engine::table::{CellProperties, ErrorCell, TableProperties};
 use eframe::egui;
 use eframe::egui::{Color32, Ui};
 
