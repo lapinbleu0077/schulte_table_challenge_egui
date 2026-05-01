@@ -2,7 +2,8 @@ use crate::egui_widgets::game_finish_popup::{GameFinishPopup, GameFinishPopupEve
 use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, VisibleTab};
 use crate::egui_widgets::schulte_grid::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
-use crate::egui_widgets::settings_tab::{SettingsEvents, SettingsTab};
+//use crate::egui_widgets::settings_tab::{SettingsEvents, SettingsTab};
+use crate::egui_widgets::settings_popup::{SettingsEvents, SettingsPopup};
 use eframe::egui::{Context, Ui};
 use eframe::{Frame, egui};
 
@@ -10,10 +11,10 @@ use eframe::{Frame, egui};
 pub struct TheApp {
 	main_navigation: MainNavigation,
 	schulte_grid_tab: SchulteGridTab,
-	settings_tab: SettingsTab,
 	visible_tab: VisibleTab,
 	scores_tab: ScoresTab,
 	game_finish_popup: GameFinishPopup,
+	settings_popup: SettingsPopup,
 }
 
 impl eframe::App for TheApp {
@@ -28,7 +29,7 @@ impl eframe::App for TheApp {
 						self.visible_tab = VisibleTab::Scores;
 					}
 					NavigationEvents::ClickedSettingsTab => {
-						self.visible_tab = VisibleTab::Settings;
+						self.settings_popup.show_settings_popup = true;
 					}
 				});
 
@@ -52,15 +53,6 @@ impl eframe::App for TheApp {
 				VisibleTab::Scores => {
 					self.scores_tab.build_scores_section(ui);
 				}
-				VisibleTab::Settings => {
-					self.settings_tab
-						.generate_settings_section(ui, &mut |settings_event| match settings_event {
-							SettingsEvents::ChangeSchulteGrid(table_type) => {
-								self.scores_tab.finished_current_game();
-								self.schulte_grid_tab.reset_game_grid_with_table_type(table_type);
-							}
-						});
-				}
 			}
 		});
 	}
@@ -78,6 +70,18 @@ impl eframe::App for TheApp {
 				}
 				GameFinishPopupEvents::ExitProgram => {
 					ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+				}
+			};
+		}
+
+		if self.settings_popup.show_settings_popup
+			&& let Some(popup_event) = self.settings_popup.generate_settings_popup(ctx)
+		{
+			match popup_event {
+				SettingsEvents::ChangeSchulteGrid(table_type) => {
+					self.scores_tab.finished_current_game();
+					self.schulte_grid_tab.reset_game_grid_with_table_type(table_type);
+					self.settings_popup.show_settings_popup = false;
 				}
 			};
 		}

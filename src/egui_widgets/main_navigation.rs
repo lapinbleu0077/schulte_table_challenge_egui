@@ -6,7 +6,6 @@ pub enum VisibleTab {
 	#[default]
 	Game,
 	Scores,
-	Settings,
 }
 
 pub enum NavigationEvents {
