@@ -87,7 +87,7 @@ impl SchulteGridTab {
 			/ table_dimension.row_count as f32)
 			.floor() - 5.5;
 
-		let grid_response = egui::Grid::new("main_grid")
+		egui::Grid::new("main_grid")
 			.spacing(spacing)
 			.num_columns(table_dimension.column_count as usize)
 			.min_col_width(cell_width)

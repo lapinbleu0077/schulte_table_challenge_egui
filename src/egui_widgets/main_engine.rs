@@ -19,48 +19,44 @@ pub struct TheApp {
 
 impl eframe::App for TheApp {
 	fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
-		egui::CentralPanel::default().show_inside(ui, |ui| {
-			self.main_navigation
-				.generate_navigation_section(ui, &mut |nav_event| match nav_event {
-					NavigationEvents::ClickedGameTab => {
-						self.visible_tab = VisibleTab::Game;
-					}
-					NavigationEvents::ClickedScoresTab => {
-						self.visible_tab = VisibleTab::Scores;
-					}
-					NavigationEvents::ClickedSettingsTab => {
-						self.settings_popup.show_settings_popup = true;
-					}
-				});
-
-			match self.visible_tab {
-				VisibleTab::Game => {
-					self.schulte_grid_tab
-						.build_main_grid(ui, &mut |game_event| match game_event {
-							GameTabEvents::RightCellClicked(cell_click_info) => {
-								self.scores_tab
-									.update_correct_score(cell_click_info.table_type, cell_click_info.cell_value);
-							}
-							GameTabEvents::WrongCellClicked(cell_click_info) => {
-								self.scores_tab
-									.update_wrong_score(cell_click_info.table_type, cell_click_info.cell_value);
-							}
-							GameTabEvents::ShowGameOverPopup => {
-								self.game_finish_popup.show_finish_game_popup = true;
-							}
-						});
-				}
-				VisibleTab::Scores => {
-					self.scores_tab.build_scores_section(ui);
-				}
-			}
-		});
-	}
-
-	fn update(&mut self, ctx: &Context, _frame: &mut Frame) {
 		//ctx.set_debug_on_hover(true);
+		self.main_navigation
+			.generate_navigation_section(ui, &mut |nav_event| match nav_event {
+				NavigationEvents::ClickedGameTab => {
+					self.visible_tab = VisibleTab::Game;
+				}
+				NavigationEvents::ClickedScoresTab => {
+					self.visible_tab = VisibleTab::Scores;
+				}
+				NavigationEvents::ClickedSettingsTab => {
+					self.settings_popup.show_settings_popup = true;
+				}
+			});
+
+		match self.visible_tab {
+			VisibleTab::Game => {
+				self.schulte_grid_tab
+					.build_main_grid(ui, &mut |game_event| match game_event {
+						GameTabEvents::RightCellClicked(cell_click_info) => {
+							self.scores_tab
+								.update_correct_score(cell_click_info.table_type, cell_click_info.cell_value);
+						}
+						GameTabEvents::WrongCellClicked(cell_click_info) => {
+							self.scores_tab
+								.update_wrong_score(cell_click_info.table_type, cell_click_info.cell_value);
+						}
+						GameTabEvents::ShowGameOverPopup => {
+							self.game_finish_popup.show_finish_game_popup = true;
+						}
+					});
+			}
+			VisibleTab::Scores => {
+				self.scores_tab.build_scores_section(ui);
+			}
+		}
+
 		if self.game_finish_popup.show_finish_game_popup
-			&& let Some(popup_event) = self.game_finish_popup.show_game_finish_popup(ctx)
+			&& let Some(popup_event) = self.game_finish_popup.show_game_finish_popup(ui)
 		{
 			match popup_event {
 				GameFinishPopupEvents::StartAnotherGame => {
@@ -69,13 +65,13 @@ impl eframe::App for TheApp {
 					self.game_finish_popup.show_finish_game_popup = false;
 				}
 				GameFinishPopupEvents::ExitProgram => {
-					ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+					ui.send_viewport_cmd(egui::ViewportCommand::Close);
 				}
 			};
 		}
 
 		if self.settings_popup.show_settings_popup
-			&& let Some(popup_event) = self.settings_popup.generate_settings_popup(ctx)
+			&& let Some(popup_event) = self.settings_popup.generate_settings_popup(ui)
 		{
 			match popup_event {
 				SettingsEvents::ChangeSchulteGrid(table_type) => {
