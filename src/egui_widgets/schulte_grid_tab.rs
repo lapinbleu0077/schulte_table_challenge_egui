@@ -96,41 +96,7 @@ impl SchulteGridTab {
 				let mut current_cell_index = 1;
 				for _ in 1..=table_dimension.row_count {
 					for _ in 1..=table_dimension.column_count {
-						let cell_value_properties = self
-							.table_properties
-							.cell_values
-							.get(&current_cell_index)
-							.expect("Error reading the current cell index");
-
-						let current_cell_color = self.get_cell_color(cell_value_properties);
-						if self.draw_clickable_container(
-							ui,
-							cell_width,
-							cell_height,
-							current_cell_color,
-							cell_value_properties.value,
-						) {
-							let cell_click_info = CellClickInfo {
-								table_type: self.table_properties.table_type,
-								cell_value: cell_value_properties.value,
-								times_clicked: cell_value_properties.times_clicked,
-							};
-							if self.table_properties.handle_cell_click(current_cell_index) {
-								self.table_properties.last_error_cell = None;
-								custom_event(GameTabEvents::RightCellClicked(cell_click_info));
-
-								if self.is_game_over() {
-									custom_event(GameTabEvents::ShowGameOverPopup);
-								}
-							} else {
-								self.table_properties.last_error_cell = Some(ErrorCell {
-									last_cell_index_on_error: current_cell_index,
-									expires_at: current_time + 0.9,
-								});
-								custom_event(GameTabEvents::WrongCellClicked(cell_click_info));
-							}
-						}
-						current_cell_index += 1;
+						self.create_single_cell(custom_event, current_time, cell_width, cell_height, ui, &mut current_cell_index);
 					}
 					ui.end_row();
 				}
@@ -139,6 +105,47 @@ impl SchulteGridTab {
 		if self.show_red_circle {
 			self.set_red_circle(ui);
 		}
+	}
+
+	fn create_single_cell<F>(&mut self, custom_event: &mut F, current_time: f64, cell_width: f32, cell_height: f32, ui: &mut Ui, current_cell_index: &mut u8)
+	where
+		F: FnMut(GameTabEvents),
+	{
+		let cell_value_properties = self
+			.table_properties
+			.cell_values
+			.get(&current_cell_index)
+			.expect("Error reading the current cell index");
+
+		let current_cell_color = self.get_cell_color(cell_value_properties);
+		if self.draw_clickable_container(
+			ui,
+			cell_width,
+			cell_height,
+			current_cell_color,
+			cell_value_properties.value,
+		) {
+			let cell_click_info = CellClickInfo {
+				table_type: self.table_properties.table_type,
+				cell_value: cell_value_properties.value,
+				times_clicked: cell_value_properties.times_clicked,
+			};
+			if self.table_properties.handle_cell_click(*current_cell_index) {
+				self.table_properties.last_error_cell = None;
+				custom_event(GameTabEvents::RightCellClicked(cell_click_info));
+
+				if self.is_game_over() {
+					custom_event(GameTabEvents::ShowGameOverPopup);
+				}
+			} else {
+				self.table_properties.last_error_cell = Some(ErrorCell {
+					last_cell_index_on_error: *current_cell_index,
+					expires_at: current_time + 0.9,
+				});
+				custom_event(GameTabEvents::WrongCellClicked(cell_click_info));
+			}
+		}
+		*current_cell_index += 1;
 	}
 
 	fn is_game_over(&self) -> bool {

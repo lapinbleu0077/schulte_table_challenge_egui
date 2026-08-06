@@ -2,9 +2,8 @@ use crate::egui_widgets::game_finish_popup::{GameFinishPopup, GameFinishPopupEve
 use crate::egui_widgets::main_navigation::{MainNavigation, NavigationEvents, VisibleTab};
 use crate::egui_widgets::schulte_grid_tab::{GameTabEvents, SchulteGridTab};
 use crate::egui_widgets::scores_tab::ScoresTab;
-//use crate::egui_widgets::settings_tab::{SettingsEvents, SettingsTab};
 use crate::egui_widgets::settings_popup::{SettingsEvents, SettingsPopup};
-use eframe::egui::{Context, Ui};
+use eframe::egui::Ui;
 use eframe::{Frame, egui};
 
 #[derive(Default)]
