@@ -12,7 +12,7 @@ fn main() -> eframe::Result {
 	};
 
 	eframe::run_native(
-		"Schulte Table Challenge",
+		format!("Schulte Table Challenge ({}) by {}", env!("CARGO_PKG_VERSION"), env!("CARGO_PKG_AUTHORS")).as_str(),
 		options,
 		Box::new(|cc| {
 			//setting the default item spacing
