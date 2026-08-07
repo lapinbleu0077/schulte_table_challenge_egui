@@ -71,6 +71,24 @@ impl SchulteGridTab {
 		self.generate_main_grid(ui, custom_event);
 	}
 
+	fn calculate_cell_width(&self, ui : &Ui) -> f32 {
+		let spacing = ui.spacing().item_spacing;
+		let table_dimension = self.table_properties.table_type.table_dimension();
+
+		((ui.available_width() - (spacing.x * (table_dimension.column_count as f32 - 1.0)))
+			/ table_dimension.column_count as f32)
+			.floor() - 5.5
+	}
+
+	fn calculate_cell_height(&self, ui: &Ui) -> f32 {
+		let spacing = ui.spacing().item_spacing;
+		let table_dimension = self.table_properties.table_type.table_dimension();
+
+		((ui.available_height() - (spacing.y * (table_dimension.row_count as f32 - 1.0)))
+			/ table_dimension.row_count as f32)
+			.floor() - 5.5
+	}
+
 	fn generate_main_grid<F>(&mut self, ui: &mut Ui, custom_event: &mut F)
 	where
 		F: FnMut(GameTabEvents),
@@ -78,14 +96,8 @@ impl SchulteGridTab {
 		let current_time = ui.input(|i| i.time);
 		let spacing = ui.spacing().item_spacing;
 		let table_dimension = self.table_properties.table_type.table_dimension();
-		let available_width = ui.available_width();
-		let available_height = ui.available_height();
-		let cell_width = ((available_width - (spacing.x * (table_dimension.column_count as f32 - 1.0)))
-			/ table_dimension.column_count as f32)
-			.floor() - 5.5;
-		let cell_height = ((available_height - (spacing.y * (table_dimension.row_count as f32 - 1.0)))
-			/ table_dimension.row_count as f32)
-			.floor() - 5.5;
+		let cell_width = self.calculate_cell_width(&ui);
+		let cell_height = self.calculate_cell_height(&ui);
 
 		egui::Grid::new("main_grid")
 			.spacing(spacing)
