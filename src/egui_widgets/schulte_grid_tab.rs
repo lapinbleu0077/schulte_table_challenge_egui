@@ -96,8 +96,8 @@ impl SchulteGridTab {
 		let current_time = ui.input(|i| i.time);
 		let spacing = ui.spacing().item_spacing;
 		let table_dimension = self.table_properties.table_type.table_dimension();
-		let cell_width = self.calculate_cell_width(&ui);
-		let cell_height = self.calculate_cell_height(&ui);
+		let cell_width = self.calculate_cell_width(ui);
+		let cell_height = self.calculate_cell_height(ui);
 
 		egui::Grid::new("main_grid")
 			.spacing(spacing)
@@ -126,7 +126,7 @@ impl SchulteGridTab {
 		let cell_value_properties = self
 			.table_properties
 			.cell_values
-			.get(&current_cell_index)
+			.get(current_cell_index)
 			.expect("Error reading the current cell index");
 
 		let current_cell_color = self.get_cell_color(cell_value_properties);

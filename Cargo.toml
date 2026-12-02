@@ -1,13 +1,13 @@
 [package]
 name = "schulte_table_challenge_egui"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 authors = ["Chris Horton"]
 
 [dependencies]
 chrono = "0.4.45"
-eframe = "0.37.0"
-egui_extras = "0.37.0"
+eframe = "0.38.0"
+egui_extras = "0.38.0"
 rand = "0.10.4"
 strum = "0.28.0"
 strum_macros = "0.28.0"
